@@ -80,6 +80,15 @@ class MangshanEngineTests(unittest.TestCase):
         self.assertEqual(len(context.tasker.controller.clicks), 2)
         self.assertEqual(context.tasker.controller.clicks[-1], (620, 250))
 
+    def test_ai_pet_falls_back_to_known_icon_when_text_missing(self):
+        engine = self.engine(ai_pet="乌角鲨")
+        context = FakeContext()
+        engine._handle_pet_picker(
+            context, [item("选择伙伴", 500, 420, 100, 30)]
+        )
+        self.assertTrue(engine.pet_done)
+        self.assertEqual(context.tasker.controller.clicks, [(740, 505), (620, 250)])
+
     def test_mode_entry_clicks_create_room(self):
         engine = self.engine()
         context = FakeContext()

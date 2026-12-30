@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Any, TYPE_CHECKING
 
@@ -30,6 +31,19 @@ MANGSHAN_CAMPAIGN_CARD_POINT = [1000, 370]
 MANGSHAN_LINGZHI_POINT = [1147, 150]
 MANGSHAN_AI_PET_PLUS_POINT = [972, 487]
 MANGSHAN_PET_OUTSIDE_POINT = [620, 250]
+# 伙伴条十个图标的中心点；OCR 对底部小字偶尔识别失败时用名称兜底。
+MANGSHAN_PET_POINTS = {
+    "憨批": [160, 505],
+    "朏朏": [232, 505],
+    "乌雅": [305, 505],
+    "鲲鹏": [377, 505],
+    "卡卡": [450, 505],
+    "来来": [522, 505],
+    "赤兔": [595, 505],
+    "饕餮": [667, 505],
+    "乌角鲨": [740, 505],
+    "穷奇": [812, 505],
+}
 MANGSHAN_START_POINT = [1165, 620]
 
 # 亲率面板：中间牌推荐给队友，左边牌给自己，最后确认。
@@ -151,22 +165,32 @@ class MangshanStepEngine(OdysseyStepEngine):
         self._log("INFO", "点击创建房间")
         self._click_point(context, MANGSHAN_CREATE_BUTTON_POINT, wait=0.9)
 
+    @staticmethod
+    def _pet_key(text: str) -> str:
+        return re.sub(r"[\s·•,，。.]+", "", text)
+
     def _handle_pet_picker(self, context: Any, items: list[TextItem]) -> None:
         target_name = self.ai_pet or "乌角鲨"
+        key = self._pet_key(target_name)
         candidates = [
             item
             for item in items
-            if target_name and target_name in item.text and item.box[1] > 350
+            if key and key in self._pet_key(item.text) and item.box[1] > 350
         ]
-        if not candidates:
-            if not self.pet_missing_logged:
-                self.pet_missing_logged = True
-                self._log("ERROR", f"未在伙伴列表中找到宠物：{target_name}")
-            time.sleep(0.5)
-            return
-        target = max(candidates, key=lambda item: item.box[1])
-        x = int(target.box[0] + target.box[2] / 2)
-        y = int(target.box[1] - 38)
+        if candidates:
+            target = max(candidates, key=lambda item: item.box[1])
+            x = int(target.box[0] + target.box[2] / 2)
+            y = int(target.box[1] - 38)
+        else:
+            point = MANGSHAN_PET_POINTS.get(self._pet_key(target_name))
+            if point is None:
+                if not self.pet_missing_logged:
+                    self.pet_missing_logged = True
+                    self._log("ERROR", f"未在伙伴列表中找到宠物：{target_name}")
+                time.sleep(0.5)
+                return
+            x, y = point
+            self._log("INFO", f"伙伴文字未识别，按已知图标选择：{target_name}")
         self._log("INFO", f"选择人机宠物：{target_name}")
         self._click(context, [x - 10, y - 10, 20, 20], wait=0.35)
         self._click_point(context, MANGSHAN_PET_OUTSIDE_POINT, wait=0.55)

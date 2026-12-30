@@ -32,7 +32,8 @@ PET_NAMES = (
 )
 
 GUILD_RUSH_OPTIONS = (
-    Option("attack_count", "自动攻城次数", "number", 3, "只会打到这个次数；网络波动时以确认成功的次数为准。", minimum=1, maximum=50),
+    Option("auto_loop", "自动循环", "switch", True, "开启后每轮攻城次数完成后自动开始下一轮，直到手动停止；关闭则达到次数后结束。"),
+    Option("attack_count", "自动攻城次数", "number", 3, "每轮自动攻城次数；自动循环开启时完成一轮后重新计数。", minimum=1, maximum=50),
     Option("refresh_count", "刷新城池次数", "number", 1, "最多刷新多少次城池；0 表示不刷新。", minimum=0, maximum=50),
     Option("skip_generals", "屏蔽武将", "text", "", "英文逗号分隔，可留空。", multiline=True),
     Option("skip_players", "屏蔽守方玩家", "text", "", "英文逗号分隔，可留空。", multiline=True),
@@ -101,7 +102,7 @@ GUILD_RUSH = TaskSpec(
     name="公会战速刷",
     description=(
         "在公会战房间或选择城池页面使用；当前已接入换城、出征、亲率确认、"
-        "战斗托管、结算、取消分配赤玉和按次数结束。建房、添加灵智、宠物、"
+        "战斗托管、结算、取消分配赤玉，默认自动循环。建房、添加灵智、宠物、"
         "屏蔽规则与 22:50 转千里仍在接入中。"
     ),
     options=GUILD_RUSH_OPTIONS,

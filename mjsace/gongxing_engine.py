@@ -115,6 +115,7 @@ class GongxingStepEngine(OdysseyStepEngine):
     def __init__(self, session: "Session"):
         super().__init__(session)
         self._engine_kind = "gongxing"
+        self.auto_loop = bool(self.values.get("auto_loop", True))
         self.runs = max(1, int(self.values.get("runs") or 1))
         raw_point = str(self.values.get("point_slot") or "全部")
         self.point_slot = POINT_ALIASES.get(raw_point, raw_point)
@@ -248,8 +249,15 @@ class GongxingStepEngine(OdysseyStepEngine):
             self.run_pending = False
             self.panel_phase = ""
             if self.battles_started >= self.runs:
-                self._finish(f"已完成 {self.battles_started} 局")
-                return
+                if self.auto_loop:
+                    self._log(
+                        "INFO",
+                        f"已完成 {self.battles_started} 局，自动开始下一轮",
+                    )
+                    self.battles_started = 0
+                else:
+                    self._finish(f"已完成 {self.battles_started} 局")
+                    return
 
         # 房间页只会在战斗已经结束后出现，清理这一局的超时投降状态。
         self.battle_started_at = 0.0

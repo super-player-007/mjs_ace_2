@@ -44,10 +44,20 @@ class FakeContext:
 
 
 class FakeSession:
-    def __init__(self, root: Path, point_slot: str = "全部", runs: int = 1):
+    def __init__(
+        self,
+        root: Path,
+        point_slot: str = "全部",
+        runs: int = 1,
+        auto_loop: bool = False,
+    ):
         self.root = root
         self.run_data = {
-            "task_values": {"point_slot": point_slot, "runs": runs},
+            "task_values": {
+                "point_slot": point_slot,
+                "runs": runs,
+                "auto_loop": auto_loop,
+            },
         }
         self.lines: list[tuple[str, str]] = []
 
@@ -76,8 +86,10 @@ class GongxingEngineTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def engine(self, point_slot: str = "全部", runs: int = 1):
-        self.session = FakeSession(self.root, point_slot=point_slot, runs=runs)
+    def engine(self, point_slot: str = "全部", runs: int = 1, auto_loop: bool = False):
+        self.session = FakeSession(
+            self.root, point_slot=point_slot, runs=runs, auto_loop=auto_loop
+        )
         engine = GongxingStepEngine(self.session)
         engine._log = lambda level, text: self.session.log(level, text)  # type: ignore[method-assign]
         return engine
@@ -235,6 +247,26 @@ class GongxingEngineTests(unittest.TestCase):
         self.assertFalse(engine.done)
         self.assertFalse(engine.in_battle)
         self.assertEqual(context.tasker.controller.clicks[-1], (1050, 515))
+
+    @patch("mjsace.gongxing_engine.ocr_items")
+    @patch("mjsace.odyssey_engine.time.sleep", return_value=None)
+    def test_auto_loop_restarts_after_run_count(self, _sleep, ocr):
+        engine = self.engine(runs=1, auto_loop=True)
+        engine.in_battle = True
+        engine.battles_started = 1
+        engine.run_pending = True
+        context = FakeContext()
+        ocr.return_value = [
+            item("亲率武将", 480, 395),
+            item("灵智", 900, 100),
+            item("开始", 1000, 500),
+        ]
+        engine.step(context, object())
+        self.assertFalse(engine.done)
+        self.assertFalse(engine.in_battle)
+        self.assertEqual(engine.battles_started, 0)
+        self.assertEqual(context.tasker.controller.clicks[-1], (1050, 515))
+        self.assertTrue(any("自动开始下一轮" in text for _level, text in self.session.lines))
 
     def test_old_no_point_value_maps_to_all(self):
         engine = self.engine(point_slot="不点将")

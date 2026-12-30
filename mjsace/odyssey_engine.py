@@ -272,6 +272,7 @@ class OdysseyStepEngine:
         if not self.priority:
             self.priority = ["资助", "驰援", "并肩作战", "武将牌"]
         self.collect_pairs = bool(self.values.get("collect_pairs", True))
+        self.auto_loop = bool(self.values.get("auto_loop", True))
         self.max_levels = int(self.values.get("max_levels") or 200)
         self.known_logs: set[str] = set()
         self.unknown_logged: set[str] = set()
@@ -906,8 +907,9 @@ class OdysseyStepEngine:
             return True
         floor = self._floor(items)
         if floor is not None and floor >= self.max_levels:
-            self._finish(f"已达到设定层数 {self.max_levels}")
-            return True
+            if not self.auto_loop:
+                self._finish(f"已达到设定层数 {self.max_levels}")
+                return True
         if floor is not None and floor != self.map_floor:
             self.map_floor = floor
             self.map_tried.clear()

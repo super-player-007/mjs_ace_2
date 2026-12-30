@@ -223,6 +223,22 @@ class OdysseyEngineTests(unittest.TestCase):
             self.assertFalse(self.engine.new_challenge_preparing)
             self.assertEqual(self.engine.new_challenge_phase, "starting")
 
+    def test_auto_loop_ignores_max_levels(self):
+        items = [
+            text_item("当前挑战：94层", 100, 100),
+            text_item("千里单骑", 0, 0),
+            text_item("结束挑战", 1000, 600),
+            text_item("休息", 800, 150),
+        ]
+        self.engine.auto_loop = True
+        self.engine.max_levels = 1
+        context = FakeContext()
+        with patch("mjsace.odyssey_engine.template_boxes", return_value=[]), patch(
+            "mjsace.odyssey_engine.ocr_items", return_value=[]
+        ), patch("mjsace.odyssey_engine.time.sleep", return_value=None):
+            self.engine._handle_map(context, object(), items)
+        self.assertFalse(self.engine.done)
+
     def test_map_node_needs_second_click(self):
         items = [
             text_item("当前挑战：94层", 100, 100),

@@ -95,6 +95,7 @@ class GuildRushStepEngine(OdysseyStepEngine):
     def __init__(self, session: "Session"):
         super().__init__(session)
         self._engine_kind = "guild_rush"
+        self.auto_loop = bool(self.values.get("auto_loop", True))
         try:
             self.attack_count = max(1, int(self.values.get("attack_count", 3) or 3))
         except (TypeError, ValueError):
@@ -696,7 +697,11 @@ class GuildRushStepEngine(OdysseyStepEngine):
             self._log("OK", f"公会战结束一场（{self.attacks_done}/{self.attack_count}）")
             self.after_battle = True
             if self.attacks_done >= self.attack_count:
-                self.finish_when_room = True
+                if self.auto_loop:
+                    self._log("INFO", f"已完成 {self.attacks_done} 次，自动开始下一轮")
+                    self.attacks_done = 0
+                else:
+                    self.finish_when_room = True
 
         if self._is_jade_modal(items):
             self._log("INFO", "取消分配赤玉")

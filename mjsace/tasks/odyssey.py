@@ -84,7 +84,8 @@ ODYSSEY_OPTIONS = (
         help="勾选的任务在刷新时直接换掉。",
         choices=tuple((name, name) for name in REFRESH_CHOICES),
     ),
-    Option("max_levels", "限制层数", "number", 200, "达到层数后停止整个任务；每局回到主页会自动开始下一局。", minimum=1, maximum=500),
+    Option("auto_loop", "自动循环", "switch", True, "开启后达到层数上限仍继续当前千里挑战，直到手动停止；关闭则达到层数后结束。"),
+    Option("max_levels", "限制层数", "number", 200, "自动循环关闭时，达到层数后停止；每局回到主页会自动开始下一局。", minimum=1, maximum=500),
 )
 
 

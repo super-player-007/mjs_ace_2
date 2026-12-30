@@ -81,6 +81,7 @@ class GuildRushTests(unittest.TestCase):
     def engine(self, **values):
         values.setdefault("attack_count", 3)
         values.setdefault("refresh_count", 1)
+        values.setdefault("auto_loop", False)
         self.session = FakeSession(self.root, **values)
         return GuildRushStepEngine(self.session)
 
@@ -172,6 +173,23 @@ class GuildRushTests(unittest.TestCase):
         ]
         engine.step(context, object())
         self.assertTrue(engine.done)
+
+    @patch("mjsace.odyssey_engine.OdysseyStepEngine.step", return_value=None)
+    @patch("mjsace.guild_rush_engine.ocr_items")
+    @patch("mjsace.odyssey_engine.time.sleep", return_value=None)
+    def test_auto_loop_resets_attack_count(self, _sleep, ocr, _base):
+        engine = self.engine(attack_count=1, auto_loop=True)
+        engine.attack_pending = True
+        context = FakeContext()
+        ocr.return_value = [
+            item("已成功掠夺", 300, 400),
+            item("更换", 450, 430),
+            item("出征", 1100, 600, 100, 40),
+        ]
+        engine.step(context, object())
+        self.assertFalse(engine.done)
+        self.assertFalse(engine.finish_when_room)
+        self.assertEqual(engine.attacks_done, 0)
 
     @patch("mjsace.odyssey_engine.OdysseyStepEngine.step", return_value=None)
     @patch("mjsace.guild_rush_engine.ocr_items")

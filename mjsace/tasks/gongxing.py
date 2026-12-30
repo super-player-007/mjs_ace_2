@@ -9,7 +9,8 @@ from ..graph import Flow, custom_action, custom_recognition
 from .daily import REFRESH_CHOICES
 
 GONGXING_OPTIONS = (
-    Option("runs", "运行次数", "number", 1, "决定连续挑战多少把。", minimum=1, maximum=50),
+    Option("auto_loop", "自动循环", "switch", True, "开启后每轮局数完成后自动开始下一轮，直到手动停止；关闭则打完设定局数后结束。"),
+    Option("runs", "运行次数", "number", 1, "每轮连续挑战多少把；自动循环开启时完成一轮后重新计数。", minimum=1, maximum=50),
     Option(
         "point_slot",
         "亲率分配",
@@ -79,7 +80,7 @@ GONGXING = TaskSpec(
     description=(
         "在创建好的房间开始页使用；需要先点右上角「灵智」加两个人机、给人机加宠物，并放好亲率值。"
         "流程按旧版：开始 → 亲率武将面板 → 中间给二号位人机、右边给三号位人机、左边自己 → 确认。"
-        "当前接管战斗托管、超时投降、每轮首次战斗的日常任务领取/刷新和结算；抢红包待接入。"
+        "当前接管战斗托管、超时投降、每轮首次战斗的日常任务领取/刷新和结算；默认自动循环，抢红包待接入。"
     ),
     options=GONGXING_OPTIONS,
     build=build_gongxing,

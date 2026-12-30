@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mjsace"
+version = "0.3.0"
+description = "名将杀助手：独立的 MaaFramework 自动化控制台"
+requires-python = ">=3.12"
+dependencies = [
+    "maafw==5.13.0",
+    "numpy>=2.0",
+    "Pillow>=10",
+]
+
+[tool.setuptools.packages.find]
+include = ["mjsace*"]

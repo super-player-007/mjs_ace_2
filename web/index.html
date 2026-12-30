@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>名将杀助手</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span>杀</span></div>
+        <div class="brand-copy">
+          <h1>名将杀助手</h1>
+          <p>独立自动化控制台 <span class="version-pill" id="versionTag">v0.1</span></p>
+        </div>
+      </div>
+
+      <div class="device-cluster">
+        <div class="status-dot" id="connDot" aria-hidden="true"></div>
+        <div class="device-select-wrap">
+          <label for="deviceSelect" class="sr-only">设备</label>
+          <select id="deviceSelect" class="device-select"></select>
+          <span class="device-meta" id="deviceMeta">未连接</span>
+        </div>
+        <button class="icon-btn" id="refreshDevices" title="刷新设备" aria-label="刷新设备">↻</button>
+        <button class="ghost-btn" id="connectBtn">连接</button>
+        <button class="text-btn hidden" id="disconnectBtn">断开</button>
+      </div>
+
+      <div class="top-actions">
+        <span class="save-state" id="saveState">已保存</span>
+        <button class="primary-btn stop-btn hidden" id="stopBtn">
+          <span class="btn-dot"></span> 停止
+        </button>
+        <button class="primary-btn run-btn" id="runBtn">
+          <span class="play-tri">▶</span> <span id="runLabel">开始运行</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel queue-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">TASK QUEUE</p>
+            <h2>任务队列</h2>
+          </div>
+          <div class="queue-count" id="queueCount">0 / 7</div>
+        </div>
+
+        <div class="profile-row">
+          <label for="profileSelect" class="sr-only">配置方案</label>
+          <select id="profileSelect" class="profile-select"></select>
+          <button class="icon-btn small" id="newProfileBtn" title="新建方案" aria-label="新建方案">＋</button>
+          <button class="icon-btn small" id="renameProfileBtn" title="重命名方案" aria-label="重命名方案">✎</button>
+          <button class="icon-btn small danger-hover" id="deleteProfileBtn" title="删除方案" aria-label="删除方案">×</button>
+        </div>
+
+        <div class="queue-tools">
+          <button class="text-btn" id="selectAllBtn">全选</button>
+          <button class="text-btn" id="clearAllBtn">清空</button>
+          <span class="queue-hint">拖动排序</span>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+
+        <div class="queue-footer">
+          <label class="policy-toggle" for="continueOnError">
+            <input type="checkbox" id="continueOnError" checked>
+            <span class="switch-ui"></span>
+            <span>
+              <strong>失败后继续</strong>
+              <small>关闭后，某个任务失败就停在当前项</small>
+            </span>
+          </label>
+        </div>
+      </aside>
+
+      <section class="panel detail-panel">
+        <div class="detail-head">
+          <div class="detail-title-row">
+            <div>
+              <p class="eyebrow" id="taskIndex">TASK 01</p>
+              <h2 id="taskTitle">选择左侧任务</h2>
+            </div>
+            <span class="ready-badge" id="taskReady">未选择</span>
+          </div>
+          <p class="task-desc" id="taskDescription">从左侧选择任务查看参数和说明。</p>
+        </div>
+        <div class="form-scroll" id="taskForm"></div>
+        <div class="detail-foot">
+          <span id="configHint">参数会随方案自动保存</span>
+          <button class="ghost-btn small" id="resetTaskBtn" title="把当前任务参数恢复默认值">恢复默认</button>
+        </div>
+      </section>
+
+      <section class="right-column">
+        <div class="panel preview-panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow">LIVE VIEW</p>
+              <h2>设备画面</h2>
+            </div>
+            <div class="preview-tools">
+              <div class="fps-group" id="fpsGroup" role="group" aria-label="刷新率">
+                <button data-fps="2">2</button>
+                <button data-fps="5">5</button>
+                <button data-fps="10">10</button>
+                <button data-fps="30" class="active">30</button>
+              </div>
+              <button class="icon-btn small" id="measureBtn" title="测试截图速度" aria-label="测试截图速度">⏱</button>
+            </div>
+          </div>
+          <div class="preview-stage" id="previewStage">
+            <img id="previewImg" alt="设备实时画面" hidden>
+            <div class="no-frame" id="noFrame">
+              <div class="no-frame-icon">▣</div>
+              <strong id="noFrameTitle">还没有画面</strong>
+              <span id="noFrameText">连接模拟器后，这里显示实时画面</span>
+            </div>
+            <div class="preview-footer">
+              <span id="previewResolution">—</span>
+              <span id="previewHint">点击画面可操作设备</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel log-panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow">RUN LOG</p>
+              <h2>运行日志</h2>
+            </div>
+            <div class="log-actions">
+              <button class="text-btn" id="exportLogBtn">导出</button>
+              <button class="text-btn" id="clearLogBtn">清空显示</button>
+            </div>
+          </div>
+          <div class="log-filters" id="logFilters" role="group" aria-label="日志筛选">
+            <button data-filter="ALL" class="active">全部</button>
+            <button data-filter="INFO">信息</button>
+            <button data-filter="NODE">节点</button>
+            <button data-filter="WARN">警告</button>
+            <button data-filter="ERROR">错误</button>
+          </div>
+          <div class="log-list" id="logList" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span class="status-item" id="statusConnection">未连接</span>
+      <span class="status-sep"></span>
+      <span class="status-item" id="statusTask">空闲</span>
+      <span class="status-spacer"></span>
+      <span class="status-item" id="statusDevice">等待设备</span>
+      <span class="status-sep"></span>
+      <span class="status-item">数据只保存在本机</span>
+    </footer>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="assertive"></div>
+  <div class="loading-cover" id="loadingCover">
+    <div class="loading-card">
+      <div class="loader"></div>
+      <strong>正在打开控制台</strong>
+      <span>读取任务与设备信息…</span>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

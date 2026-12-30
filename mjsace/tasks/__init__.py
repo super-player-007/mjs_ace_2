@@ -6,6 +6,7 @@ from ..config import TaskSpec
 from .basic import LAUNCH, SCREENSHOT
 from .gongxing import GONGXING
 from .guild import GUILD_FOLLOW, GUILD_RUSH
+from .mangshan import MANGSHAN
 from .odyssey import ODYSSEY
 from .quiz import QUIZ
 
@@ -14,6 +15,7 @@ TASKS: tuple[TaskSpec, ...] = (
     GUILD_RUSH,
     ODYSSEY,
     GONGXING,
+    MANGSHAN,
     GUILD_FOLLOW,
     QUIZ,
     SCREENSHOT,

@@ -12,13 +12,13 @@ class ProfileTests(unittest.TestCase):
     def test_default_profile_has_all_tasks(self):
         store = default_store()
         profile = store["profiles"][0]
-        self.assertEqual(len(profile["tasks"]), 7)
+        self.assertEqual(len(profile["tasks"]), 8)
         self.assertTrue(all(not item["enabled"] for item in profile["tasks"]))
 
     def test_normalize_adds_missing_tasks(self):
         profile, errors = normalize_profile({"id": "p1", "name": "测试", "tasks": []})
         self.assertEqual(errors, [])
-        self.assertEqual(len(profile["tasks"]), 7)
+        self.assertEqual(len(profile["tasks"]), 8)
 
     def test_unknown_task_is_reported(self):
         _, errors = normalize_profile({"tasks": [{"task_id": "nope", "values": {}}]})

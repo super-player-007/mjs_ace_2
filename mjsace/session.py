@@ -233,12 +233,14 @@ class Session:
         from .gongxing_engine import GongxingStepAction
         from .guild_follow_engine import GuildFollowStepAction
         from .guild_rush_engine import GuildRushStepAction
+        from .mangshan_engine import MangshanStepAction
         from .odyssey_engine import OdysseyDoneRecognition, OdysseyStepAction
         from .recognitions import QuizAnswerRecognition
 
         resource.register_custom_recognition("mjs.quiz_answer", QuizAnswerRecognition(self))
         resource.register_custom_action("mjs.odyssey_step", OdysseyStepAction(self))
         resource.register_custom_action("mjs.gongxing_step", GongxingStepAction(self))
+        resource.register_custom_action("mjs.mangshan_step", MangshanStepAction(self))
         resource.register_custom_action("mjs.guild_follow_step", GuildFollowStepAction(self))
         resource.register_custom_action("mjs.guild_rush_step", GuildRushStepAction(self))
         resource.register_custom_recognition("mjs.odyssey_done", OdysseyDoneRecognition(self))

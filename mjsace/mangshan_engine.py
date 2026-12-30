@@ -53,9 +53,6 @@ class MangshanStepEngine(OdysseyStepEngine):
         difficulty = str(self.values.get("difficulty") or "挑战").strip()
         self.difficulty = difficulty if difficulty in MANGSHAN_DIFFICULTY_POINTS else "挑战"
         self.ai_pet = str(self.values.get("ai_pet") or "乌角鲨").strip()
-        self.battle_choice = str(self.values.get("battle_choice") or "驰突金墉").strip()
-        if self.battle_choice not in ("驰突金墉", "决胜邙山"):
-            self.battle_choice = "驰突金墉"
         self.difficulty_chosen = False
         self.ai_clicked_at = 0.0
         self.pet_requested_at = 0.0
@@ -229,20 +226,6 @@ class MangshanStepEngine(OdysseyStepEngine):
         self.selection_done = True
         self.battle_started = True
 
-    def _handle_battle_choice(self, context: Any, items: list[TextItem]) -> bool:
-        if not any("是否驰援金墉城" in item.text for item in items):
-            return False
-        target = next(
-            (item for item in items if self.battle_choice in item.text),
-            None,
-        )
-        if target is None:
-            time.sleep(0.35)
-            return True
-        self._log("INFO", f"驰援选择：{self.battle_choice}")
-        self._click(context, target.box, wait=0.8)
-        return True
-
     def _handle_campaign(self, context: Any, items: list[TextItem]) -> bool:
         if not self._is_campaign(items):
             return False
@@ -271,9 +254,6 @@ class MangshanStepEngine(OdysseyStepEngine):
 
         if self._is_selection(items):
             self._handle_selection(context)
-            return
-
-        if self._handle_battle_choice(context, items):
             return
 
         if self._is_create_dialog(items):

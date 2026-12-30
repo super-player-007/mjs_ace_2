@@ -57,7 +57,6 @@ class MangshanEngineTests(unittest.TestCase):
         defaults = MANGSHAN.defaults()
         self.assertEqual(defaults["difficulty"], "挑战")
         self.assertEqual(defaults["ai_pet"], "乌角鲨")
-        self.assertEqual(defaults["battle_choice"], "驰突金墉")
         self.assertTrue(defaults["auto_loop"])
 
     def test_qinshuai_selection_sequence(self):
@@ -80,17 +79,6 @@ class MangshanEngineTests(unittest.TestCase):
         self.assertTrue(engine.pet_done)
         self.assertEqual(len(context.tasker.controller.clicks), 2)
         self.assertEqual(context.tasker.controller.clicks[-1], (620, 250))
-
-    def test_battle_choice_defaults_to_chitu(self):
-        engine = self.engine()
-        context = FakeContext()
-        items = [
-            item("是否驰援金墉城", 500, 250, 300, 30),
-            item("驰突金墉", 400, 430, 160, 40),
-            item("决胜邙山", 700, 430, 160, 40),
-        ]
-        self.assertTrue(engine._handle_battle_choice(context, items))
-        self.assertEqual(context.tasker.controller.clicks, [(480, 450)])
 
     def test_mode_entry_clicks_create_room(self):
         engine = self.engine()
